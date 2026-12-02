@@ -332,8 +332,10 @@ It does not imply that the application itself has been implemented.
 - [DEC-061] Dashboard metric set: six groups (products, stock, needing-reorder, 7-day sales activity, top-3 sellers, forecast readiness).
 - [TASK-037/038/039] Dashboard implemented: metrics from verified services, built-in line-chart sales trend with 7/30-day selector, low-stock overview per BR-008; suite at 398 passing tests.
 - [TASK-041] Sales Analytics page: date-range and product-filtered quantity analytics (totals, daily trend, weekday pattern, product ranking with shares, monthly totals); suite at 409 passing tests.
-- [DEC-062] Actual-vs-predicted display: stored training-time evaluation metrics only; no new predictions (test window one-touch per DEC-056).
+- [DEC-062] Actual-vs-predicted display: stored training-time evaluation metrics only; no new predictions (test window one-touch per DEC-056). Amended by DEC-067.
 - [TASK-042] "How accurate is the model?" section on the Demand Forecast page with measured window MAE/RMSE and baseline context; suite at 418 passing tests.
+- [DEC-067] Display-only pre-2017 backtest chart approved (2026-12-02): actual-vs-predicted backtest may generate predictions at display time only for windows ending ≤ 2016-12-31; DEC-056 2017 test window remains untouched.
+- [Feature branch `feature/prediction-ai-insights`] Forecast explainability + model insights panel, multi-horizon comparison, batch forecast summary, and DEC-067 pre-2017 backtest chart added to Demand Forecast page; forecast service exposes recent context and backtest service; evaluation service exposes model insights/importances. Full suite: 454 passed.
 - [TASK-043] Product performance analysis: per-product units, daily average, first/last sale, half-vs-half demand trend on the Sales Analytics page; suite at 424 passing tests.
 - [TASK-044] End-to-end integration tests: real app.py startup and full business workflows through all service layers; suite at 427 passing tests.
 - [TASK-045] Error-handling review: all pages degrade gracefully on expected failures (unwrapped top-level reads wrapped, friendly messages); suite at 430 passing tests.

@@ -151,6 +151,22 @@ def get_forecast(
         }
         for row in frame.itertuples()
     ]
+    sales_series = history["sales"].astype(float).tolist()
+    recent = {
+        "observed_days": len(sales_series),
+        "lag1": sales_series[-1] if sales_series else None,
+        "lag7": sales_series[-7] if len(sales_series) >= 7 else None,
+        "mean7": (
+            round(sum(sales_series[-7:]) / 7, 2)
+            if len(sales_series) >= 7
+            else None
+        ),
+        "mean30": (
+            round(sum(sales_series[-30:]) / 30, 2)
+            if len(sales_series) >= 30
+            else None
+        ),
+    }
     return {
         "product": product,
         "dataset_item_id": item,
@@ -158,4 +174,108 @@ def get_forecast(
         "model_used": frame["model_used"].iloc[0],
         "model_version": metadata["model_version"],
         "rows": rows,
+        "recent": recent,
+    }
+
+
+# DEC-067 (amends DEC-062 display constraint): display-only backtests may
+# generate predictions at display time, but MUST NOT touch the DEC-056
+# 2017 test window. All backtest windows end on or before this date.
+_BACKTEST_MAX_END = pd.Timestamp("2016-12-31")
+
+
+def get_backtest(
+    product_id: int,
+    horizon_days: int = DEFAULT_HORIZON_DAYS,
+    db_path: Path | None = None,
+    artifacts_dir: Path | None = None,
+) -> dict:
+    """Display-only actual-vs-predicted backtest for a linked product.
+
+    Uses the most recent ``horizon_days`` window ending on or before
+    2016-12-31 (never the DEC-056 2017 test window). Predictions are
+    generated from history before the window using the same inference
+    path as production forecasts.
+
+    Returns:
+        Dict with product, dataset_item_id, horizon_days, window_start,
+        window_end, model_used, model_version, rows (date, actual,
+        predicted, error), mae, rmse.
+    """
+    if artifacts_dir is None:
+        artifacts_dir = ARTIFACTS_DIR
+    model, metadata = model_artifacts.load_model_artifact(artifacts_dir)
+
+    with session(db_path) as connection:
+        product = product_repository.get_product(connection, product_id)
+    if product is None:
+        raise ForecastError(
+            f"No product exists for product_id={product_id}."
+        )
+
+    item = product.get("dataset_item_id")
+    if item is None:
+        raise ProductNotLinkError(
+            t("svc.forecast.not_linked", name=product["name"])
+        )
+
+    with session(db_path) as connection:
+        daily_totals = historical_repository.get_daily_sales_for_item(
+            connection, item
+        )
+    if not daily_totals:
+        raise ForecastError(t("svc.forecast.no_history", item=item))
+
+    series = _zero_filled_series(daily_totals)
+    series["date"] = pd.to_datetime(series["date"])
+
+    eligible = series[series["date"] <= _BACKTEST_MAX_END].copy()
+    if len(eligible) < horizon_days + 1:
+        raise ForecastError(t("svc.forecast.backtest_insufficient"))
+
+    window = eligible.tail(horizon_days).copy()
+    window_start = window["date"].iloc[0]
+    train = series[series["date"] < window_start].copy()
+    if train.empty:
+        raise ForecastError(t("svc.forecast.backtest_insufficient"))
+
+    frame = forecast_product(
+        model=model,
+        metadata=metadata,
+        history=train[["date", "sales"]],
+        horizon_days=horizon_days,
+        product_id=product_id,
+    )
+
+    preds = frame["predicted_demand"].astype(float).tolist()
+    actuals = window["sales"].astype(float).tolist()
+    rows = []
+    abs_errors = []
+    sq_errors = []
+    for day, actual, pred in zip(window["date"].dt.strftime("%Y-%m-%d"), actuals, preds):
+        err = pred - actual
+        abs_errors.append(abs(err))
+        sq_errors.append(err * err)
+        rows.append(
+            {
+                "date": day,
+                "actual": round(actual, 3),
+                "predicted": round(pred, 3),
+                "error": round(err, 3),
+            }
+        )
+
+    mae = sum(abs_errors) / len(abs_errors) if abs_errors else None
+    rmse = (sum(sq_errors) / len(sq_errors)) ** 0.5 if sq_errors else None
+    return {
+        "product": product,
+        "dataset_item_id": item,
+        "horizon_days": horizon_days,
+        "window_start": window_start.strftime("%Y-%m-%d"),
+        "window_end": window["date"].iloc[-1].strftime("%Y-%m-%d"),
+        "model_used": frame["model_used"].iloc[0],
+        "model_version": metadata["model_version"],
+        "rows": rows,
+        "mae": round(mae, 3) if mae is not None else None,
+        "rmse": round(rmse, 3) if rmse is not None else None,
     }

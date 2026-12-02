@@ -1141,3 +1141,38 @@ It does not claim that the documentation has been created as local files or that
   terminal).
 - Next Steps: The owner follows the walkthrough on the freshly reset
   database, then transitions to real inventory and sales.
+
+### Prediction/AI Forecast Features Added (Feature branch, 2026-12-02)
+
+- Date: 2026-12-02
+- Phase: Post-v1 feature work (branch `feature/prediction-ai-insights`)
+- Summary: Added Demand Forecast prediction/AI features approved by the owner:
+  model insights + explainability, multi-horizon comparison, batch forecast
+  summary, and DEC-067 display-only pre-2017 actual-vs-predicted backtest.
+- Work Completed:
+  - Feature 1: `evaluation_service.get_model_insights()` exposes metadata and
+    Random Forest feature importances; Forecast page shows "Model insights" and
+    "Why this forecast" (DEC-058 path, observed history, recent lag/mean
+    context). Explanations are labeled as advisory, not causal guarantees.
+  - Feature 2: Multi-horizon comparison (7/14/30 days) and batch forecast summary
+    for linked active products; read-only, per-product errors isolated.
+  - Feature 3 (approved): DEC-067 pre-2017 backtest chart/table with MAE/RMSE.
+    Backtest windows end <= 2016-12-31; DEC-056 2017 test window is never used.
+    Service enforces the boundary; UI labels it display-only.
+  - i18n: EN/AR keys added for new forecast/insights/comparison/batch/backtest UI.
+  - Tests: added/updated coverage for evaluation insights, forecast recent
+    context, forecast page compare/batch/explainability, and backtest 2017
+    exclusion.
+- Files Modified/Created: `src/smartstock/pages/forecast.py`,
+  `src/smartstock/services/evaluation_service.py`,
+  `src/smartstock/services/forecast_service.py`,
+  `src/smartstock/i18n/__init__.py`, related tests, `docs/07-project-management/decisions.md`,
+  `docs/07-project-management/changelog.md`, `docs/04-machine-learning/model-evaluation.md`,
+  `docs/01-product/user-flows.md`.
+- Tests Executed: `PYTHONPATH=src .venv/bin/python -m pytest -q`
+- Test Results: 454 passed, 0 failed.
+- Tasks Updated: none (owner-requested feature work; not a numbered TASK-xxx yet).
+- Decisions Made: DEC-067 accepted (owner approval 2026-12-02); DEC-062 amended.
+- Blockers: none; Feature 3 approval received.
+- Next Steps: Review changes, commit on `feature/prediction-ai-insights`, merge to
+  `main` after owner confirmation, and push when ready.

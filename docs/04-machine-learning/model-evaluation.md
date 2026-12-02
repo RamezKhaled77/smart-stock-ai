@@ -159,14 +159,14 @@ The chart must use real evaluation outputs.
 
 Illustrative values must never be presented as actual model performance.
 
-**Decision (DEC-062, 2026-11-11):** the v1 implementation (TASK-042) shows the
-stored training-time evaluation metrics — window MAE/RMSE for validation (2016)
-and the one-time test window (2017), plus baseline context — in a dedicated
-"How accurate is the model?" section on the Demand Forecast page. No per-day
-actual-vs-predicted chart is produced at display time: new per-day predictions
-would either touch the DEC-056 test window a second time or run the model on
-non-era data. The chart form is deferred until a new, documented evaluation
-scheme justifies it.
+**Decision (DEC-062, 2026-11-11; amended by DEC-067, 2026-12-02):** the v1
+Demand Forecast page shows stored training-time evaluation metrics — window
+MAE/RMSE for validation (2016) and the one-time test window (2017), plus
+baseline context — in the "How accurate is the model?" section. DEC-067 adds an
+optional display-only actual-vs-predicted backtest chart: it generates
+predictions at display time over a recent imported-history window ending on or
+before 2016-12-31, and it MUST NOT use the DEC-056 2017 test window. The
+backtest is labeled as display-only/pre-2017, not as the DEC-056 test evidence.
 
 ## 8. Residual Analysis
 

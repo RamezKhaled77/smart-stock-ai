@@ -1,13 +1,8 @@
-"""Application service for the model evaluation display (TASK-042).
+"""Application service for model evaluation and insight display.
 
-The user-facing decision (recorded in the task record): show the
-already-computed training-time evaluation metrics only. Generating new
-per-day predictions for a chart would either reuse the DEC-056 test
-window a second time (forbidden — one-touch discipline) or run the
-model on non-era data. The stored window-level metrics are the
-evidence-backed truth, so this service formats them for display.
-
-Read-only; loads model metadata only (no model file needed).
+Read-only. Metadata is always cheap to load; the full model is loaded
+only when feature importances are explicitly requested (it is a large
+joblib artifact).
 """
 
 from pathlib import Path
@@ -15,6 +10,7 @@ from pathlib import Path
 import config
 from smartstock.i18n import t
 from smartstock.ml import model_artifacts
+from smartstock.ml.features import FEATURE_COLUMNS
 
 ARTIFACTS_DIR = Path(config.MODELS_DIR) / "artifacts"
 
@@ -46,7 +42,8 @@ def get_evaluation_summary(
         Dictionary with ``model_name``, ``model_version``,
         ``trained_at``, ``windows`` (list of ``{"label", "mae", "rmse",
         "predictions"}``, validation first), ``baselines`` (list of
-        ``{"label", "mae"}``), and ``dataset_reference``.
+        ``{"label", "mae"}``), ``dataset_reference``,
+        ``feature_names``, and ``training_row_count``.
 
     Raises:
         ArtifactError: If the metadata is missing or unreadable.
@@ -76,6 +73,7 @@ def get_evaluation_summary(
         if key in reference:
             baselines.append({"label": t(label), "mae": reference[key]})
 
+    training = metadata.get("training_configuration", {})
     return {
         "model_name": metadata["model_name"],
         "model_version": metadata["model_version"],
@@ -83,4 +81,44 @@ def get_evaluation_summary(
         "windows": windows,
         "baselines": baselines,
         "dataset_reference": metadata["dataset_reference"],
+        "feature_names": metadata.get("feature_names", list(FEATURE_COLUMNS)),
+        "training_row_count": training.get("training_row_count"),
+        "training_window": training.get("training_window"),
     }
+
+
+def get_model_insights(
+    artifacts_dir: Path | None = None,
+) -> dict:
+    """Model metadata plus global feature importances.
+
+    Loads the full model artifact so it can read
+    ``feature_importances_`` (Random Forest). The caller should cache the
+    result when used in a UI render path because loading the joblib model
+    is expensive.
+
+    Returns:
+        Summary dict (same base keys as :func:`get_evaluation_summary`)
+        plus ``feature_importances``: a list of
+        ``{"feature", "importance"}`` sorted descending, or an empty list
+        when the model does not expose importances.
+    """
+    if artifacts_dir is None:
+        artifacts_dir = ARTIFACTS_DIR
+    summary = get_evaluation_summary(artifacts_dir)
+    model, metadata = model_artifacts.load_model_artifact(artifacts_dir)
+    names = metadata.get("feature_names", list(FEATURE_COLUMNS))
+    raw = getattr(model, "feature_importances_", None)
+    importances = []
+    if raw is not None:
+        pairs = sorted(
+            zip(names, [float(value) for value in raw]),
+            key=lambda item: item[1],
+            reverse=True,
+        )
+        importances = [
+            {"feature": feature, "importance": importance}
+            for feature, importance in pairs
+        ]
+    summary["feature_importances"] = importances
+    return summary

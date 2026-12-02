@@ -202,11 +202,19 @@ A proposed decision must not be treated as accepted.
 
 ### DEC-062: Actual-vs-Predicted Display Uses Stored Evaluation Metrics Only
 
-- Status: Accepted
-- Decision: TASK-042 displays the already-computed training-time evaluation metrics (validation 2016 and test 2017 MAE/RMSE, baselines for reference) in a "How accurate is the model?" section on the Demand Forecast page. No new predictions are generated at display time.
+- Status: Amended by DEC-067
+- Decision: TASK-042 displays the already-computed training-time evaluation metrics (validation 2016 and test 2017 MAE/RMSE, baselines for reference) in a "How accurate is the model?" section on the Demand Forecast page. No new predictions are generated at display time for that stored-metrics section.
 - Context: model-evaluation.md §7 asks for an actual-vs-predicted chart over time. Producing per-day predictions would either reuse the DEC-056 test window a second time (violating the one-touch discipline) or run the model on non-era data (recent imported history behaves differently from the 2013–2017 training era, so results would not be comparable evidence). The stored window-level metrics are the measured, decision-relevant numbers.
-- Consequences: no per-day actual-vs-predicted chart in v1; §7's visualization goal is met in aggregate form (window metrics + baseline context). If per-day comparison is ever added, it must use a new, documented evaluation scheme (e.g. a walk-forward backtest on non-era data), never a second pass over 2017.
+- Consequences: The stored-metrics section remains the evidence-backed evaluation display. DEC-067 adds an optional, clearly labeled display-only backtest that generates predictions at display time but never uses the DEC-056 2017 test window.
 - Method: Chosen with the project owner from documented options (2026-11-11, TASK-042): stored-metrics display (chosen) vs. walk-forward on recent history vs. both.
+
+### DEC-067: Display-Only Pre-2017 Backtest Chart
+
+- Status: Accepted
+- Decision: The Demand Forecast page may run a display-only actual-vs-predicted backtest on recent imported historical_sales history. The backtest window MUST end on or before 2016-12-31 and MUST NOT include or reuse any 2017 data (DEC-056 one-touch test window remains untouched). Predictions are generated at display time only for comparison; they are not stored as operational data and do not affect inventory, sales, or restocking.
+- Context: DEC-062 prohibited per-day actual-vs-predicted charts in v1 and forbade new prediction generation at display time. The project owner explicitly approved a compliant recent-history backtest (2026-12-02) as a new Forecast-page feature. DEC-062 already anticipated this path: "If per-day comparison is ever added, it must use a new, documented evaluation scheme (e.g. a walk-forward backtest on non-era data), never a second pass over 2017."
+- Consequences: Users can see a per-day actual-vs-predicted chart and MAE/RMSE for a pre-2017 window. The UI and docs must label it as display-only, pre-2017, and not the DEC-056 2017 test. The service enforces the 2016-12-31 end-date boundary. Stored training-time evaluation metrics (DEC-062/DEC-056) remain the primary evidence-backed model-evaluation display.
+- Method: Approved by the project owner (2026-12-02) as option 2: compliant recent-history backtest with DEC-062 amendment.
 
 ### DEC-061: Dashboard Metric Set
 
@@ -623,7 +631,8 @@ All open decisions have been closed, most recently on 2026-11-07 (CSV import pha
 | DEC-059 | Demand window anchoring | Calendar window ends at last sale; zeros filled; denominator min(30, span) |
 | DEC-060 | Product ↔ dataset-item mapping | Nullable products.dataset_item_id; forecast from the linked item's imported history only |
 | DEC-061 | Dashboard metrics | Six groups: products, stock, needing-reorder, 7-day sales, top-3 sellers (30 d), forecast readiness |
-| DEC-062 | Actual-vs-predicted display | Stored training-time evaluation metrics only; no new predictions, test window one-touch |
+| DEC-062 | Actual-vs-predicted display | Stored training-time evaluation metrics; display-time predictions limited by DEC-067; 2017 test window one-touch |
+| DEC-067 | Pre-2017 backtest chart | Display-only actual-vs-predicted backtest allowed on history ending ≤ 2016-12-31; never uses DEC-056 2017 test window |
 | DEC-063 | Export reports | CSV exports on Sales Analytics and Restocking Recommendations; PDF deferred |
 | DEC-064 | UI design system | Material Symbols icons (Streamlit-native, no emoji), native theme in `.streamlit/config.toml`, SVG favicon; amended same day: dark theme + visual-hierarchy strengthening |
 | DEC-065 | Visual emphasis layer | Important data is visually special: native theme bumps (metric 2.5 rem/700, heading sizes 3/2.25/1.75 rem) + a small theme-aware CSS layer in `pages/ui.py` (hero stats, semantic pills, inline emphasis, monospace formula boxes, sized heading icons). Semantic colors carry reasons only: green = healthy, orange = attention, yellow = estimate/caution, red = danger/rejected, blue = information, gray = muted |

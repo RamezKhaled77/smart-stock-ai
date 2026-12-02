@@ -152,6 +152,8 @@ class TestZeroFillAndPaths:
             )
             working.append(float(np.mean(working[-7:])))
         assert result["rows"][0]["forecast_date"] == "2024-01-04"
+        assert result["recent"]["observed_days"] == 3
+        assert result["recent"]["lag1"] == 2.0
 
     def test_model_path_used_for_full_history(self, db_path) -> None:
         result = make_stub_forecast(db_path)
@@ -228,3 +230,57 @@ class TestArtifactAndRealData:
         # Continues after 2017-12-31 (the dataset's last day).
         assert result["rows"][0]["forecast_date"] == "2018-01-01"
         assert observed_days == 1826  # 5 years, pin per dataset docs
+        assert result["recent"]["observed_days"] == 1826
+        assert result["recent"]["mean30"] is not None
+
+
+class TestBacktest:
+    """DEC-067 display-only backtest, never touching DEC-056 2017 window."""
+
+    def test_backtest_excludes_2017(self, db_path, monkeypatch) -> None:
+        import datetime as dt
+
+        product = product_service.create_product(
+            name="BT", sku="SKU-BT", db_path=db_path, dataset_item_id=77
+        )
+        # History spans into 2017; backtest must still end <= 2016-12-31.
+        totals = {}
+        day = dt.date(2016, 11, 1)
+        while day <= dt.date(2017, 1, 15):
+            totals[day.isoformat()] = 5
+            day += dt.timedelta(days=1)
+        import_item_history(db_path, 77, totals)
+
+        monkeypatch.setattr(
+            model_artifacts,
+            "load_model_artifact",
+            lambda _dir: (StubModel(), stub_metadata()),
+        )
+        result = forecast_service.get_backtest(
+            product["id"], 7, db_path=db_path, artifacts_dir=Path("unused")
+        )
+        assert result["window_end"] <= "2016-12-31"
+        assert result["window_start"] >= "2016-12-01"
+        assert len(result["rows"]) == 7
+        assert all(row["date"] <= "2016-12-31" for row in result["rows"])
+        assert result["mae"] is not None
+        assert result["rmse"] is not None
+        assert result["model_used"] in {"random_forest", "moving_average_7"}
+
+    def test_backtest_insufficient_pre2017_history(self, db_path, monkeypatch) -> None:
+        import datetime as dt
+
+        product = product_service.create_product(
+            name="BT2", sku="SKU-BT2", db_path=db_path, dataset_item_id=78
+        )
+        # Only 2017 data - no eligible pre-2017 window.
+        import_item_history(db_path, 78, {"2017-01-01": 1, "2017-01-02": 2})
+        monkeypatch.setattr(
+            model_artifacts,
+            "load_model_artifact",
+            lambda _dir: (StubModel(), stub_metadata()),
+        )
+        with pytest.raises(ForecastError):
+            forecast_service.get_backtest(
+                product["id"], 7, db_path=db_path, artifacts_dir=Path("unused")
+            )

@@ -286,8 +286,9 @@ product must be linked to a dataset item (DEC-060) and predictions are
 computed from that item's imported history only. Items with fewer than
 31 observed days use the documented MA-7 fallback path (DEC-058), shown
 in the method caption; items with no history get an explicit
-explanation instead of a forecast. The page also displays the stored
-training-time evaluation metrics (DEC-062).
+explanation instead of a forecast. The page also displays stored training-time evaluation metrics
+(DEC-062) and may run an optional display-only pre-2017
+actual-vs-predicted backtest (DEC-067, never DEC-056 2017 test).
 
 ### Possible Outcomes
 

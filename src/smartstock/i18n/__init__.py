@@ -685,6 +685,103 @@ STRINGS = {
             "Raw predictions are rounded for display only; restocking "
             "formulas use their own approved demand rule (DEC-059)."
         ),
+        "forecast.section_insights": "Model insights",
+        "forecast.insights_caption": (
+            "What the forecasting model is, what it learned from, and "
+            "which inputs matter most. Feature importance is global "
+            "model information — it explains the model, not a single "
+            "prediction's exact cause."
+        ),
+        "forecast.insights_model": "Model",
+        "forecast.insights_version": "Version",
+        "forecast.insights_trained": "Trained",
+        "forecast.insights_dataset": "Dataset",
+        "forecast.insights_training_rows": "Training rows",
+        "forecast.insights_features": "Features",
+        "forecast.importance_title": "Which inputs matter most",
+        "forecast.importance_feature": "Feature",
+        "forecast.importance_value": "Importance",
+        "forecast.importance_note": (
+            "Higher values mean the Random Forest relied on that input "
+            "more often when splitting trees. This is explanatory, not "
+            "causal."
+        ),
+        "forecast.importance_unavailable": (
+            "Feature importance is available when the Random Forest "
+            "artifact can be loaded."
+        ),
+        "forecast.section_explain": "Why this forecast",
+        "forecast.explain_caption": (
+            "A plain-language summary of the inputs behind the "
+            "generated forecast. It describes the forecast path and "
+            "recent history — not a guaranteed reason for future demand."
+        ),
+        "forecast.explain_path_model": (
+            "This product had {days} observed days of history, so the "
+            "full Random Forest model was used (DEC-058)."
+        ),
+        "forecast.explain_path_fallback": (
+            "This product had {days} observed days of history (under "
+            "31), so the trailing 7-day average fallback was used "
+            "(DEC-058)."
+        ),
+        "forecast.explain_recent": (
+            "Recent history used by the model: last day = {lag1}, "
+            "7 days ago = {lag7}, 7-day average = {mean7}, 30-day "
+            "average = {mean30}."
+        ),
+        "forecast.explain_recent_fallback": (
+            "The fallback forecast uses the average of the most recent "
+            "7 available days and rolls forward over the horizon."
+        ),
+        "forecast.section_compare": "Compare horizons",
+        "forecast.compare_caption": (
+            "Compare 7, 14, and 30-day demand estimates for the same "
+            "product. Longer horizons carry more uncertainty because "
+            "recursive forecasting accumulates error (LIM-008)."
+        ),
+        "forecast.compare_generate": "Compare 7 / 14 / 30 days",
+        "forecast.compare_horizon": "Horizon",
+        "forecast.compare_total": "Total expected demand",
+        "forecast.compare_avg": "Average per day",
+        "forecast.compare_method": "Method",
+        "forecast.section_batch": "Batch forecast summary",
+        "forecast.batch_caption": (
+            "Generate a forecast for every active linked product. This "
+            "is read-only and may take a moment on modest hardware."
+        ),
+        "forecast.batch_generate": "Generate batch summary",
+        "forecast.batch_horizon_label": "Batch horizon",
+        "forecast.batch_empty": (
+            "No active linked products with forecastable history were "
+            "found. Link products to dataset items and import "
+            "historical sales first."
+        ),
+        "forecast.batch_product": "Product",
+        "forecast.batch_sku": "SKU",
+        "forecast.batch_total": "Total demand",
+        "forecast.batch_avg": "Avg/day",
+        "forecast.batch_method": "Method",
+        "forecast.batch_status": "Status",
+        "forecast.batch_ok": "Ready",
+        "forecast.batch_unavailable": "Unavailable",
+        "forecast.batch_error": "Could not generate batch summary: {error}",
+        "forecast.section_backtest": "Actual vs. predicted backtest",
+        "forecast.backtest_caption": (
+            "Display-only backtest on recent imported history. This "
+            "window ends on or before 2016-12-31 and never touches the "
+            "DEC-056 2017 test window. Predictions are generated at "
+            "display time for comparison only."
+        ),
+        "forecast.backtest_generate": "Run backtest",
+        "forecast.backtest_window": "Backtest window",
+        "forecast.backtest_mae": "Backtest MAE",
+        "forecast.backtest_rmse": "Backtest RMSE",
+        "forecast.backtest_actual": "Actual",
+        "forecast.backtest_predicted": "Predicted",
+        "forecast.backtest_error": "Error (pred - actual)",
+        "forecast.backtest_method": "Method: {method}",
+        "forecast.backtest_unavailable": "Backtest not available: {error}",
         # Data Import page (TASK-023/024/025).
         "imports.title": "Data Import",
         "imports.description": (
@@ -923,6 +1020,11 @@ STRINGS = {
             "No suitable history exists for the linked dataset item "
             "{item} (prediction-logic §13): importing historical "
             "sales for that item is required before forecasting."
+        ),
+        "svc.forecast.backtest_insufficient": (
+            "Not enough pre-2017 history is available to run a "
+            "display-only backtest for this horizon. The backtest "
+            "never uses the DEC-056 2017 test window."
         ),
         "svc.forecast.metadata_missing": (
             "Model metadata not found. Run "
@@ -1425,6 +1527,99 @@ STRINGS = {
             "تُقرَّب التنبؤات الخام للعرض فقط؛ وتستخدم معادلات إعادة "
             "التخزين قاعدة الطلب المعتمدة الخاصة بها (DEC-059)."
         ),
+        "forecast.section_insights": "رؤى النموذج",
+        "forecast.insights_caption": (
+            "ما هو نموذج التنبؤ، وعلى ماذا تدرب، وأي المدخلات الأكثر "
+            "تأثيرًا. أهمية الخصائص معلومات عامة عن النموذج — وهي تشرح "
+            "النموذج، لا السبب الدقيق لتنبؤ واحد."
+        ),
+        "forecast.insights_model": "النموذج",
+        "forecast.insights_version": "الإصدار",
+        "forecast.insights_trained": "تاريخ التدريب",
+        "forecast.insights_dataset": "مجموعة البيانات",
+        "forecast.insights_training_rows": "صفوف التدريب",
+        "forecast.insights_features": "الخصائص",
+        "forecast.importance_title": "أكثر المدخلات تأثيرًا",
+        "forecast.importance_feature": "الخاصية",
+        "forecast.importance_value": "الأهمية",
+        "forecast.importance_note": (
+            "القيم الأعلى تعني أن Random Forest اعتمد على هذا المدخل "
+            "أكثر عند تقسيم الأشجار. هذا تفسير عام وليس علاقة سببية."
+        ),
+        "forecast.importance_unavailable": (
+            "تتوفر أهمية الخصائص عندما يمكن تحميل ملف نموذج "
+            "Random Forest."
+        ),
+        "forecast.section_explain": "لماذا هذا التنبؤ؟",
+        "forecast.explain_caption": (
+            "ملخص مبسط للمدخلات وراء التنبؤ المُولّد. يصف مسار التنبؤ "
+            "والسجل الأخير — وليس سببًا مضمونًا للطلب المستقبلي."
+        ),
+        "forecast.explain_path_model": (
+            "كان لهذا المنتج {days} يومًا من السجل المرصود، لذلك "
+            "استُخدم نموذج Random Forest الكامل (DEC-058)."
+        ),
+        "forecast.explain_path_fallback": (
+            "كان لهذا المنتج {days} يومًا من السجل المرصود (أقل من "
+            "31)، لذلك استُخدم متوسط آخر 7 أيام كبديل (DEC-058)."
+        ),
+        "forecast.explain_recent": (
+            "السجل الأخير الذي استخدمه النموذج: آخر يوم = {lag1}، "
+            "قبل 7 أيام = {lag7}، متوسط 7 أيام = {mean7}، متوسط "
+            "30 يومًا = {mean30}."
+        ),
+        "forecast.explain_recent_fallback": (
+            "يستخدم التنبؤ البديل متوسط أحدث 7 أيام متاحة ثم يمضي "
+            "قدمًا عبر أفق التنبؤ."
+        ),
+        "forecast.section_compare": "مقارنة الآفاق الزمنية",
+        "forecast.compare_caption": (
+            "قارن تقديرات الطلب لـ 7 و14 و30 يومًا لنفس المنتج. الآفاق "
+            "الأطول تحمل عدم يقين أكبر لأن التنبؤ التكراري يراكم "
+            "الخطأ (LIM-008)."
+        ),
+        "forecast.compare_generate": "مقارنة 7 / 14 / 30 يومًا",
+        "forecast.compare_horizon": "الأفق",
+        "forecast.compare_total": "إجمالي الطلب المتوقع",
+        "forecast.compare_avg": "المتوسط يوميًا",
+        "forecast.compare_method": "الطريقة",
+        "forecast.section_batch": "ملخص التنبؤ الدفعي",
+        "forecast.batch_caption": (
+            "ولّد تنبؤًا لكل منتج نشط مرتبط. هذه عملية قراءة فقط وقد "
+            "تستغرق لحظة على الأجهزة المتواضعة."
+        ),
+        "forecast.batch_generate": "توليد الملخص الدفعي",
+        "forecast.batch_horizon_label": "أفق التنبؤ الدفعي",
+        "forecast.batch_empty": (
+            "لم يتم العثور على منتجات نشطة مرتبطة بسجل قابل للتنبؤ. "
+            "اربِط المنتجات بعناصر البيانات واستورد المبيعات التاريخية "
+            "أولًا."
+        ),
+        "forecast.batch_product": "المنتج",
+        "forecast.batch_sku": "رمز SKU",
+        "forecast.batch_total": "إجمالي الطلب",
+        "forecast.batch_avg": "المتوسط/يوم",
+        "forecast.batch_method": "الطريقة",
+        "forecast.batch_status": "الحالة",
+        "forecast.batch_ok": "جاهز",
+        "forecast.batch_unavailable": "غير متاح",
+        "forecast.batch_error": "تعذر توليد الملخص الدفعي: {error}",
+        "forecast.section_backtest": "اختبار رجعي: الفعلي مقابل المتوقع",
+        "forecast.backtest_caption": (
+            "اختبار رجعي للعرض فقط على السجل المستورد الأخير. تنتهي "
+            "هذه النافذة في 2016-12-31 أو قبلها ولا تمس أبدًا نافذة "
+            "اختبار 2017 الخاصة بـ DEC-056. تُولّد التوقعات وقت العرض "
+            "للمقارنة فقط."
+        ),
+        "forecast.backtest_generate": "تشغيل الاختبار الرجعي",
+        "forecast.backtest_window": "نافذة الاختبار الرجعي",
+        "forecast.backtest_mae": "MAE للاختبار الرجعي",
+        "forecast.backtest_rmse": "RMSE للاختبار الرجعي",
+        "forecast.backtest_actual": "الفعلي",
+        "forecast.backtest_predicted": "المتوقع",
+        "forecast.backtest_error": "الخطأ (المتوقع - الفعلي)",
+        "forecast.backtest_method": "الطريقة: {method}",
+        "forecast.backtest_unavailable": "الاختبار الرجعي غير متاح: {error}",
         # Data Import page (TASK-023/024/025).
         "imports.title": "استيراد البيانات",
         "imports.description": (
@@ -1653,6 +1848,11 @@ STRINGS = {
             "لا يوجد سجل مبيعات مناسب للصنف المرتبط رقم {item} "
             "(منطق التنبؤ §13): يجب استيراد المبيعات التاريخية لهذا "
             "الصنف قبل إنشاء التوقعات."
+        ),
+        "svc.forecast.backtest_insufficient": (
+            "لا يوجد سجل كافٍ قبل عام 2017 لتشغيل اختبار رجعي للعرض "
+            "لهذا الأفق. لا يستخدم الاختبار الرجعي أبدًا نافذة اختبار "
+            "2017 الخاصة بـ DEC-056."
         ),
         "svc.forecast.metadata_missing": (
             "لم يتم العثور على بيانات النموذج. شغّل "
