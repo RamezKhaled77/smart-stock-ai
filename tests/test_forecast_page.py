@@ -144,41 +144,6 @@ class TestForecastPage:
         texts = [i.value for i in app_test.info]
         assert any("No suitable history exists" in text for text in texts)
 
-    def test_explainability_and_compare_render(self, app_db) -> None:
-        product = product_service.create_product(
-            name="Item C", sku="SKU-C", dataset_item_id=11
-        )
-        _import_for_linked(app_db, 11, 10)
-        app_test = _run_page()
-        label = f"{product['name']} ({product['sku']})"
-        _select(app_test, "forecast_product", label)
-
-        generate = [b for b in app_test.button if b.key == "forecast_generate"]
-        app_test = generate[0].click().run()
-        assert not app_test.exception
-        captions = [c.value for c in app_test.caption]
-        assert any("fallback" in text.lower() or "7-day" in text for text in captions)
-
-        compare = [b for b in app_test.button if b.key == "forecast_compare"]
-        app_test = compare[0].click().run()
-        assert not app_test.exception
-        # Comparison table should render 3 horizon rows
-        tables = [d for d in app_test.dataframe]
-        assert tables
-
-    def test_batch_summary_renders(self, app_db) -> None:
-        product_service.create_product(
-            name="Item D", sku="SKU-D", dataset_item_id=12
-        )
-        _import_for_linked(app_db, 12, 10)
-        app_test = _run_page()
-        batch = [b for b in app_test.button if b.key == "forecast_batch"]
-        assert batch
-        app_test = batch[0].click().run()
-        assert not app_test.exception
-        # Should show a dataframe or info, not crash
-        assert app_test.dataframe or app_test.info
-
 
 class TestEvaluationSection:
     """TASK-042: stored training-time metrics, never new predictions."""

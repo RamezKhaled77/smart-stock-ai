@@ -101,35 +101,18 @@ class TestStoredMetrics:
         assert summary["feature_names"] == model_artifacts.FEATURE_COLUMNS
         assert summary["training_row_count"] is None
 
-    def test_get_model_insights_returns_importances(
+    def test_get_model_insights_returns_summary_without_heavy_load(
         self, tmp_path: Path
     ) -> None:
-        from sklearn.ensemble import RandomForestRegressor
-
         metadata = full_metadata()
         metadata["training_configuration"]["training_row_count"] = 42
-        directory = tmp_path / "artifacts"
-        model = RandomForestRegressor(
-            n_estimators=10, random_state=0, min_samples_leaf=2
-        )
-        X = [[i % 7, (i % 12) + 1, (i % 28) + 1, i, max(0, i - 1), i / 2, i / 3]
-             for i in range(1, 31)]
-        y = [float(i % 10) for i in range(30)]
-        model.fit(X, y)
-        model_artifacts.save_model_artifact(
-            model,
-            metadata,
-            artifacts_dir=directory,
-        )
+        directory = _write_artifacts(tmp_path / "artifacts", metadata)
         insights = evaluation_service.get_model_insights(
             artifacts_dir=directory
         )
         assert insights["model_name"] == "random_forest"
         assert insights["training_row_count"] == 42
-        assert len(insights["feature_importances"]) == 7
-        assert insights["feature_importances"][0]["importance"] >= 0
-        total = sum(r["importance"] for r in insights["feature_importances"])
-        assert total == pytest.approx(1.0, abs=0.01)
+        assert insights["feature_importances"] == []
 
 
 class TestArtifactStates:

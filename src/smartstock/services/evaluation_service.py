@@ -90,35 +90,11 @@ def get_evaluation_summary(
 def get_model_insights(
     artifacts_dir: Path | None = None,
 ) -> dict:
-    """Model metadata plus global feature importances.
+    """Model metadata for the Forecast page (simplified, no model load).
 
-    Loads the full model artifact so it can read
-    ``feature_importances_`` (Random Forest). The caller should cache the
-    result when used in a UI render path because loading the joblib model
-    is expensive.
-
-    Returns:
-        Summary dict (same base keys as :func:`get_evaluation_summary`)
-        plus ``feature_importances``: a list of
-        ``{"feature", "importance"}`` sorted descending, or an empty list
-        when the model does not expose importances.
+    Returns evaluation summary fields. Feature importances are omitted to
+    keep the page simple and avoid loading the full joblib artifact.
     """
-    if artifacts_dir is None:
-        artifacts_dir = ARTIFACTS_DIR
     summary = get_evaluation_summary(artifacts_dir)
-    model, metadata = model_artifacts.load_model_artifact(artifacts_dir)
-    names = metadata.get("feature_names", list(FEATURE_COLUMNS))
-    raw = getattr(model, "feature_importances_", None)
-    importances = []
-    if raw is not None:
-        pairs = sorted(
-            zip(names, [float(value) for value in raw]),
-            key=lambda item: item[1],
-            reverse=True,
-        )
-        importances = [
-            {"feature": feature, "importance": importance}
-            for feature, importance in pairs
-        ]
-    summary["feature_importances"] = importances
+    summary["feature_importances"] = []
     return summary
